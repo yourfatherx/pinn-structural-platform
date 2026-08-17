@@ -1,0 +1,104 @@
+# Thermal Stress Analysis Configuration
+analysis_type: thermal_stress
+dimension: 2D
+physics: coupled_thermo_mechanical
+
+# Material Properties
+material:
+  type: linear_elastic
+  E: 210.0e9
+  nu: 0.3
+  rho: 7850
+  plane_stress: true
+
+  # Thermal properties
+  thermal_expansion: 12.0e-6  # Coefficient of thermal expansion (1/K)
+  thermal_conductivity: 50.0  # W/(m·K)
+  specific_heat: 500.0  # J/(kg·K)
+
+# Domain
+domain:
+  type: rectangle
+  x_range: [0.0, 2.0]
+  y_range: [0.0, 1.0]
+
+# Thermal Boundary Conditions
+thermal_bcs:
+  - type: temperature
+    location: left_edge
+    value: 293.15  # K (20°C - reference)
+    label: "cold_side"
+
+  - type: temperature
+    location: right_edge
+    value: 373.15  # K (100°C - hot)
+    label: "hot_side"
+
+  - type: convection
+    location: top_edge
+    h: 10.0  # Heat transfer coefficient (W/(m²·K))
+    T_ambient: 293.15
+    label: "convection_top"
+
+  - type: insulated
+    location: bottom_edge
+    label: "insulated"
+
+# Mechanical Boundary Conditions
+mechanical_bcs:
+  - type: dirichlet
+    location: left_edge
+    component: 0  # x-component
+    value: 0.0
+    label: "fixed_x"
+
+  - type: dirichlet
+    location: [0.0, 0.0]  # Point constraint
+    component: 1  # y-component
+    value: 0.0
+    label: "fixed_point"
+
+  # Free expansion elsewhere
+
+# Coupling
+coupling:
+  one_way: false  # Two-way coupling (stress affects temperature)
+  thermal_stress_only: false
+
+# Network Configuration
+network:
+  # Separate networks for temperature and displacement
+  temperature_network:
+    hidden_layers: [64, 64, 64]
+    activation: tanh
+
+  displacement_network:
+    hidden_layers: [64, 64, 64, 64]
+    activation: tanh
+    fourier_features: false
+
+# Training Configuration
+training:
+  epochs: 8000
+  n_interior: 2500
+  n_boundary: 800
+  optimizer: adam
+  learning_rate: 1.0e-3
+
+  # Loss weights
+  weight_thermal_pde: 1.0
+  weight_mechanical_pde: 1.0
+  weight_thermal_bc: 10.0
+  weight_mechanical_bc: 10.0
+  weight_coupling: 5.0
+
+# Output
+output:
+  save_model: true
+  save_path: "./results/thermal_stress"
+  plots:
+    - temperature_field
+    - displacement_field
+    - stress_von_mises
+    - thermal_strain
+  resolution: 100

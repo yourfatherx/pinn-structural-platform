@@ -1,0 +1,83 @@
+*.pyc
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyTorch
+*.pth
+*.pt
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Results
+results/
+outputs/
+*.png
+*.jpg
+*.mp4
+*.gif
+
+# Logs
+*.log
+logs/
+tensorboard/
+
+# Data
+data/
+datasets/
+
+# Models
+models/
+checkpoints/
+*.pth
+*.ckpt
+
+# Temporary files
+tmp/
+temp/
+*.tmp

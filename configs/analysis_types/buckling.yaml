@@ -1,0 +1,72 @@
+# Buckling Analysis Configuration
+analysis_type: buckling
+dimension: 2D
+physics: linear_elasticity
+
+# Material Properties
+material:
+  type: linear_elastic
+  E: 210.0e9
+  nu: 0.3
+  rho: 7850
+  plane_stress: false  # Use plane strain for buckling
+
+# Domain (column)
+domain:
+  type: rectangle
+  x_range: [0.0, 0.5]  # Width
+  y_range: [0.0, 10.0]  # Height (slender column)
+
+# Boundary Conditions
+boundary_conditions:
+  - type: dirichlet
+    location: bottom_edge
+    component: all
+    value: [0.0, 0.0]
+    label: "fixed_base"
+
+  - type: mixed
+    location: top_edge
+    # Allow horizontal displacement, fix vertical, apply compressive load
+    component: 1  # y-component
+    value: 0.0
+    label: "roller_top"
+
+# Buckling Parameters
+buckling:
+  mode_count: 5  # Number of buckling modes to compute
+  load_direction: [0.0, -1.0]  # Compressive in y-direction
+
+  # Initial load for eigenvalue problem
+  reference_load: 1.0e6  # N
+
+# Network Configuration
+network:
+  type: DeepPINN  # Deeper network for eigenvalue problems
+  hidden_dim: 128
+  num_blocks: 8
+  activation: tanh
+  fourier_features: true
+  fourier_scale: 1.0
+
+# Training Configuration
+training:
+  epochs: 15000
+  n_interior: 3000
+  n_boundary: 1000
+  optimizer: lbfgs
+  learning_rate: 1.0
+
+  # Eigenvalue problem specifics
+  orthogonality_weight: 1.0
+  normalization_weight: 1.0
+
+# Output
+output:
+  save_model: true
+  save_path: "./results/buckling_column"
+  plots:
+    - buckling_modes
+    - critical_loads
+    - mode_shapes_animation
+  resolution: 150

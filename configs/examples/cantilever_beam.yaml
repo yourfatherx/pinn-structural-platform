@@ -1,0 +1,80 @@
+# Static Linear Elasticity Analysis
+analysis_type: static
+dimension: 2D
+physics: linear_elasticity
+
+# Material Properties
+material:
+  type: linear_elastic
+  E: 210.0e9  # Young's modulus (Pa)
+  nu: 0.3     # Poisson's ratio
+  rho: 7850   # Density (kg/m³)
+  plane_stress: true
+
+# Domain
+domain:
+  type: rectangle
+  x_range: [0.0, 10.0]
+  y_range: [0.0, 1.0]
+
+# Boundary Conditions
+boundary_conditions:
+  - type: dirichlet
+    location: left_edge
+    component: all
+    value: [0.0, 0.0]
+    label: "fixed"
+
+  - type: neumann
+    location: right_edge
+    component: all
+    value: [0.0, -1000.0]
+    label: "load"
+
+  - type: neumann
+    location: top_edge
+    component: all
+    value: [0.0, 0.0]
+    label: "free"
+
+  - type: neumann
+    location: bottom_edge
+    component: all
+    value: [0.0, 0.0]
+    label: "free"
+
+# Network Configuration
+network:
+  type: PINN
+  hidden_layers: [64, 64, 64, 64]
+  activation: tanh
+  fourier_features: false
+  fourier_scale: 1.0
+
+# Training Configuration
+training:
+  epochs: 5000
+  n_interior: 2000
+  n_boundary: 800
+  optimizer: adam
+  learning_rate: 1.0e-3
+
+  # Adaptive sampling
+  adaptive_sampling: false
+  adaptive_interval: 500
+
+  # Loss weights
+  weight_pde: 1.0
+  weight_bc: 10.0
+
+# Output
+output:
+  save_model: true
+  save_path: "./results/cantilever"
+  plots:
+    - displacement
+    - stress_von_mises
+    - stress_components
+    - deformed_shape
+  resolution: 100
+  deformation_scale: 100.0
